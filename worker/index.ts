@@ -69,6 +69,10 @@ const withMarkdownHeaders = (response: Response, request: Request): Response => 
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    if (new URL(request.url).pathname === "/robots.txt") {
+      return new Response(null, { status: 404, statusText: "Not Found" });
+    }
+
     const assetResponse = await env.ASSETS.fetch(request);
     const contentType = assetResponse.headers.get("Content-Type")?.toLowerCase() ?? "";
     const isHtml = contentType.startsWith("text/html");
