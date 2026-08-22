@@ -328,6 +328,43 @@ body::before {
   transition: color 170ms ease, background-color 170ms ease, transform 170ms ease;
 }
 
+.button-icon {
+  display: block;
+  flex: 0 0 auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  transition: transform 170ms ease;
+}
+
+.button-icon-external {
+  width: 1rem;
+  height: 1rem;
+}
+
+.button-icon-share {
+  width: 1.15rem;
+  height: 1.15rem;
+  stroke-width: 1.65;
+}
+
+.primary-button:hover .button-icon-external,
+.header-cta:hover .button-icon-external {
+  transform: translate(0.12rem, -0.12rem);
+}
+
+.text-link:hover .button-icon-down {
+  transform: translateY(0.18rem);
+}
+
+.share-button:hover .button-icon-share {
+  transform: rotate(8deg) scale(1.05);
+}
+
 .primary-button:hover,
 .share-button:hover {
   color: var(--color-projector);
