@@ -903,10 +903,6 @@ body::before {
   margin: 0 0 0.55rem;
 }
 
-.mobile-cta {
-  display: none;
-}
-
 .motion-ready .reveal {
   opacity: 0;
   transform: translateY(1.5rem);
@@ -1069,28 +1065,6 @@ body::before {
     width: 100%;
   }
 
-  .site-footer {
-    padding-bottom: 7.5rem;
-  }
-
-  .mobile-cta {
-    position: fixed;
-    z-index: 60;
-    right: 1rem;
-    bottom: max(1rem, env(safe-area-inset-bottom));
-    left: 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    min-height: 3.4rem;
-    color: var(--color-night);
-    background: var(--color-reel);
-    box-shadow: 0 1rem 3rem rgb(7 24 32 / 0.35);
-    font-size: 0.88rem;
-    font-weight: 750;
-    text-decoration: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
