@@ -16,6 +16,7 @@
 ## Links
 
 - [Campaign homepage](https://imaxmn.com/): the complete story, format explanation, theatre history, and photo.
+- [Full agent-readable site content](https://imaxmn.com/llms-full.txt): the expanded campaign context in Markdown.
 - [Sign the petition](https://www.change.org/p/bring-true-70mm-imax-film-back-to-minnesota): add your name on Change.org.
 - [Star Tribune source](https://www.startribune.com/article/504562892): source for theatre dimensions and history.
 - [LF Examiner source](https://lfexaminer.com/closed-theaters/): source for closed-theatre history.
