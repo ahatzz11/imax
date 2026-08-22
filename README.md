@@ -20,7 +20,7 @@ bun run deploy:dry
 bun run deploy
 ```
 
-The Cloudflare Worker serves Vite's static output at `imax.hatz.xyz`.
+The Cloudflare Worker serves Vite's static output at `imaxmn.com`.
 
 ## Photo credit
 

@@ -6,7 +6,7 @@
   "workers_dev": false,
   "routes": [
     {
-      "pattern": "imax.hatz.xyz",
+      "pattern": "imaxmn.com",
       "custom_domain": true
     }
   ],

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://imax.hatz.xyz/sitemap.xml
+Sitemap: https://imaxmn.com/sitemap.xml
