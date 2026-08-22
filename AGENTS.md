@@ -2,7 +2,7 @@
 
 ## Project
 
-This is the 15/70 MN campaign site, a static Vite application deployed as Cloudflare Worker assets at `imaxmn.com`.
+This is the 15/70 MN campaign site, a Vite application with a small Cloudflare Worker that serves static assets at `imaxmn.com`.
 
 ## Tooling
 
@@ -12,9 +12,10 @@ This is the 15/70 MN campaign site, a static Vite application deployed as Cloudf
 
 ## Development
 
-- Keep the site framework-light. The browser entry point is `src/main.ts`, styles are in `src/style.css`, and page markup and metadata are in `index.html`.
+- Keep the site framework-light. The browser entry point is `src/main.ts`, styles are in `src/style.css`, page markup and metadata are in `index.html`, and request negotiation lives in `worker/index.ts`.
 - Preserve accessibility, responsive behavior, reduced-motion support, and the existing photo attribution and trademark disclaimer.
-- Keep canonical, Open Graph, sitemap, and robots URLs synchronized with the production domain.
+- Keep canonical, Open Graph, sitemap, and Markdown resource URLs synchronized with the production domain. `robots.txt` is managed by Cloudflare; do not add a competing origin copy.
+- The Worker serves the canonical `public/llms-full.txt` when a browser or agent explicitly requests `Accept: text/markdown`; ordinary browser requests continue to receive HTML.
 - Do not commit generated output or local state: `dist/`, `.wrangler/`, `node_modules/`, or `worker-configuration.d.ts`.
 
 ## Validation

@@ -20,7 +20,7 @@ bun run deploy:dry
 bun run deploy
 ```
 
-The Cloudflare Worker serves Vite's static output at `imaxmn.com`.
+The Cloudflare Worker serves Vite's static output at `imaxmn.com`. Requests that explicitly include `Accept: text/markdown` receive the canonical agent-readable Markdown representation from `/llms-full.txt`; normal browser requests receive HTML. `robots.txt` is managed at the Cloudflare edge.
 
 ## Photo credit
 
