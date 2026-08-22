@@ -5,6 +5,9 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
 
+/
+  Link: <https://imaxmn.com/llms.txt>; rel="alternate"; type="text/markdown"
+
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
