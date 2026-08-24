@@ -951,6 +951,17 @@ body::before {
   transform: translateY(0);
 }
 
+@media (min-width: 901px) {
+  .hero-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(calc(100% - 4rem), 82rem);
+  }
+
+  .hero-film {
+    justify-self: center;
+  }
+}
+
 @media (max-width: 900px) {
   .site-header {
     grid-template-columns: 1fr auto;
