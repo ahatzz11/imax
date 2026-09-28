@@ -7,8 +7,8 @@ This is the 15/70 MN campaign site, a Vite application with a small Cloudflare W
 ## Tooling
 
 - Use Bun for dependencies and scripts.
-- Keep Wrangler installed as a project-local development dependency and invoke it through the package scripts or `bunx wrangler`.
-- Treat `wrangler.jsonc` as the deployment source of truth.
+- Use `cf` for Worker deployment. `cf migrate` adds `cloudflare.config.ts` and `wrangler.config.ts`; keep `wrangler.jsonc` synchronized for the existing Worker bindings and asset settings.
+- Keep Wrangler installed as a project-local dependency for `wrangler types` and `wrangler types --check`; the current `cf workers types` output does not provide the same checked type-file path.
 
 ## Development
 
@@ -16,7 +16,7 @@ This is the 15/70 MN campaign site, a Vite application with a small Cloudflare W
 - Preserve accessibility, responsive behavior, reduced-motion support, and the existing photo attribution and trademark disclaimer.
 - Keep canonical, Open Graph, sitemap, and Markdown resource URLs synchronized with the production domain. `robots.txt` is managed by Cloudflare; do not add a competing origin copy.
 - The Worker serves the canonical `public/llms-full.txt` when a browser or agent explicitly requests `Accept: text/markdown`; ordinary browser requests continue to receive HTML.
-- Do not commit generated output or local state: `dist/`, `.wrangler/`, `node_modules/`, or `worker-configuration.d.ts`.
+- Do not commit generated output or local state: `dist/`, `.cloudflare/`, `.wrangler/`, `node_modules/`, or `worker-configuration.d.ts`.
 
 ## Validation
 
