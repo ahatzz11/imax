@@ -11,6 +11,7 @@ export default defineConfig({
 		workersDev: false,
 		observability: {
 			enabled: true,
+			issues: { enabled: true },
 			headSamplingRate: 1,
 			logs: {
 				enabled: true,

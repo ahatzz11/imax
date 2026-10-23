@@ -3,6 +3,9 @@ import "./style.css";
 const header = document.querySelector<HTMLElement>("[data-header]");
 const shareButton = document.querySelector<HTMLButtonElement>("[data-share]");
 const shareStatus = document.querySelector<HTMLElement>("[data-share-status]");
+const signatureCount = document.querySelector<HTMLElement>("[data-signature-count]");
+const signatureTotal = document.querySelector<HTMLElement>("[data-signature-total]");
+const signatureGoal = document.querySelector<HTMLElement>("[data-signature-goal]");
 
 document.documentElement.classList.add("motion-ready");
 
@@ -12,6 +15,43 @@ const updateHeader = (): void => {
 
 updateHeader();
 window.addEventListener("scroll", updateHeader, { passive: true });
+
+const hydrateSignatureCount = async (): Promise<void> => {
+  if (
+    !signatureCount ||
+    signatureCount.hasAttribute("data-visible") ||
+    !signatureTotal ||
+    !signatureGoal
+  ) return;
+
+  try {
+    const response = await fetch("/api/signatures", {
+      headers: { Accept: "application/json" },
+      credentials: "same-origin",
+    });
+    if (!response.ok) return;
+
+    const result: unknown = await response.json();
+    if (
+      typeof result !== "object" ||
+      result === null ||
+      !("count" in result) ||
+      !("goal" in result) ||
+      typeof result.count !== "number" ||
+      typeof result.goal !== "number" ||
+      !Number.isSafeInteger(result.count) ||
+      !Number.isSafeInteger(result.goal)
+    ) return;
+
+    signatureTotal.textContent = result.count.toLocaleString("en-US");
+    signatureGoal.textContent = result.goal.toLocaleString("en-US");
+    signatureCount.setAttribute("data-visible", "true");
+  } catch {
+    // The server-rendered count remains optional when the petition is unavailable.
+  }
+};
+
+void hydrateSignatureCount();
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const reveals = document.querySelectorAll<HTMLElement>(".reveal");

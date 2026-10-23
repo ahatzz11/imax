@@ -218,7 +218,7 @@ body::before {
 .hero::after {
   position: absolute;
   right: -8vw;
-  bottom: -30vw;
+  top: max(0px, calc(100svh - 50vw));
   width: min(80vw, 68rem);
   aspect-ratio: 1;
   content: "";
@@ -309,6 +309,63 @@ body::before {
   align-items: center;
   gap: 1rem 1.5rem;
   margin-top: 2rem;
+}
+
+.signature-count {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.5rem;
+  min-height: 2.85rem;
+  margin: 1rem 0 0;
+  padding: 0.65rem 0.85rem 0.65rem 1.25rem;
+  color: rgb(200 234 244 / 0.82);
+  background: rgb(111 201 215 / 0.08);
+  border: 1px solid rgb(111 201 215 / 0.24);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  visibility: hidden;
+}
+
+.signature-count::before {
+  position: absolute;
+  top: 0.4rem;
+  bottom: 0.4rem;
+  left: 0.45rem;
+  width: 0.28rem;
+  content: "";
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--color-reel) 0 0.24rem,
+    transparent 0.24rem 0.48rem
+  );
+}
+
+.signature-count[data-visible] {
+  visibility: visible;
+}
+
+.signature-total {
+  color: var(--color-projector);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.signature-goal {
+  margin-left: 0.15rem;
+  padding-left: 0.65rem;
+  color: rgb(200 234 244 / 0.58);
+  border-left: 1px solid rgb(111 201 215 / 0.28);
+}
+
+.signature-goal b {
+  color: var(--color-lake);
+  font-weight: 700;
 }
 
 .primary-button,
@@ -427,6 +484,12 @@ body::before {
   aspect-ratio: 1.43 / 1;
   overflow: hidden;
   background: var(--color-night-soft);
+}
+
+.film-picture picture {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .film-picture img {

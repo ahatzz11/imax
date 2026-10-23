@@ -12,6 +12,20 @@
     <link rel="canonical" href="https://imaxmn.com/">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="manifest" href="/site.webmanifest">
+    <link
+      rel="preload"
+      href="https://cdn.jsdelivr.net/npm/@fontsource/bebas-neue@5.3.0/files/bebas-neue-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    >
+    <link
+      rel="preload"
+      href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5.3.0/files/space-grotesk-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    >
     <link rel="alternate" type="text/markdown" href="https://imaxmn.com/llms.txt" title="AI-readable site summary">
     <link rel="alternate" type="text/markdown" href="https://imaxmn.com/llms-full.txt" title="AI-readable full site content">
     <meta property="og:type" content="website">
@@ -127,18 +141,37 @@
                 </svg>
               </a>
             </div>
+            <p class="signature-count" data-signature-count aria-live="polite">
+              <span class="signature-total" data-signature-total></span>
+              <span>verified signatures</span>
+              <span class="signature-goal">Next goal <b data-signature-goal></b></span>
+            </p>
           </div>
 
           <figure class="hero-film" aria-labelledby="theater-caption">
             <div class="film-shell">
               <div class="film-picture">
-                <img
-                  src="/images/minnesota-zoo-imax.jpg"
-                  alt="Exterior of the former IMAX Theatre at the Minnesota Zoo in Apple Valley"
-                  width="1024"
-                  height="576"
-                  fetchpriority="high"
-                >
+                <picture>
+                  <source
+                    type="image/avif"
+                    srcset="/images/minnesota-zoo-imax-640.avif 640w, /images/minnesota-zoo-imax-1024.avif 1024w"
+                    sizes="(max-width: 900px) calc(100vw - 7rem), 34vw"
+                  >
+                  <source
+                    type="image/webp"
+                    srcset="/images/minnesota-zoo-imax-640.webp 640w, /images/minnesota-zoo-imax-1024.webp 1024w"
+                    sizes="(max-width: 900px) calc(100vw - 7rem), 34vw"
+                  >
+                  <img
+                    src="/images/minnesota-zoo-imax.jpg"
+                    srcset="/images/minnesota-zoo-imax-640.jpg 640w, /images/minnesota-zoo-imax.jpg 1024w"
+                    sizes="(max-width: 900px) calc(100vw - 7rem), 34vw"
+                    alt="Exterior of the former IMAX Theatre at the Minnesota Zoo in Apple Valley"
+                    width="1024"
+                    height="576"
+                    fetchpriority="high"
+                  >
+                </picture>
                 <div class="frame-number" aria-hidden="true">FRAME 27</div>
               </div>
             </div>
