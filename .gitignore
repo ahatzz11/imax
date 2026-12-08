@@ -1,6 +1,4 @@
 node_modules
 dist
-.wrangler
 .cloudflare
 .DS_Store
-worker-configuration.d.ts
