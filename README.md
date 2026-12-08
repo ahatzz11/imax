@@ -20,7 +20,7 @@ bun run deploy:dry
 bun run deploy
 ```
 
-The Cloudflare Worker serves Vite's static output at `imaxmn.com`. Development and deployment use the `cf` CLI; `cloudflare.config.ts` and `wrangler.config.ts` were added by `cf migrate`, while `wrangler.jsonc` retains the Worker binding and asset-routing settings. The Cloudflare Vite plugin creates the asset directory and build output. Wrangler remains installed for the current generated-type check. Requests that explicitly include `Accept: text/markdown` receive the canonical agent-readable Markdown representation from `/llms-full.txt`; normal browser requests receive HTML. `robots.txt` is managed at the Cloudflare edge.
+The Cloudflare Worker serves Vite's static output at `imaxmn.com`. Development and deployment use the `cf` CLI, and `cloudflare.config.ts` holds the Worker's bindings and asset-routing settings. The Cloudflare Vite plugin creates the asset directory and build output, and `cf workers types` generates the `Env` types. Requests that explicitly include `Accept: text/markdown` receive the canonical agent-readable Markdown representation from `/llms-full.txt`; normal browser requests receive HTML. `robots.txt` is managed at the Cloudflare edge.
 
 ## Photo credit
 

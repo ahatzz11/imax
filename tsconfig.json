@@ -15,5 +15,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "worker", "worker-configuration.d.ts", "vite.config.ts"]
+  "include": ["src", "worker", ".cloudflare/types", "cloudflare.config.ts", "vite.config.ts"]
 }
