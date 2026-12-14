@@ -2,15 +2,15 @@
   "name": "imax-mn",
   "version": "1.0.0",
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^2.0.0",
+    "@cloudflare/vite-plugin": "^2.0.3",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "^26.6.6",
-    "cf": "^1.0.0",
-    "html-validate": "^11.21.1",
-    "oxlint": "^1.94.0",
+    "@types/node": "^26.6.12",
+    "cf": "^1.1.0",
+    "html-validate": "^11.29.0",
+    "oxlint": "^1.97.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.3.8"
+    "vite": "^8.4.2"
   },
   "private": true,
   "scripts": {
