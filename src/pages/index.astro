@@ -1,3 +1,44 @@
+---
+import "../style.css";
+
+export const prerender = true;
+
+const petitionUrl =
+  "https://www.change.org/p/bring-true-70mm-imax-film-back-to-minnesota?recruiter=34633858&recruited_by_id=982f5270-1000-0130-f1dd-4040af38c10c&utm_source=share_petition&utm_campaign=starter_onboarding_share_personal&utm_medium=copylink&share_id=YJbPzZXjCM";
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://imaxmn.com/#website",
+      url: "https://imaxmn.com/",
+      name: "15/70 MN",
+      description: "A citizen campaign supporting the return of true 15/70 IMAX film to Minnesota.",
+      inLanguage: "en-US",
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://imaxmn.com/#webpage",
+      url: "https://imaxmn.com/",
+      name: "Bring 70mm IMAX Back to Minnesota",
+      isPartOf: { "@id": "https://imaxmn.com/#website" },
+      about: {
+        "@type": "Place",
+        name: "Former Minnesota Zoo IMAX Theatre",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Apple Valley",
+          addressRegion: "MN",
+          addressCountry: "US",
+        },
+      },
+      inLanguage: "en-US",
+    },
+  ],
+};
+---
+
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -47,39 +88,7 @@
       content="Help bring true 15/70 IMAX film back to the Minnesota Zoo."
     >
     <meta name="twitter:image" content="https://imaxmn.com/images/minnesota-zoo-imax.jpg">
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "WebSite",
-            "@id": "https://imaxmn.com/#website",
-            "url": "https://imaxmn.com/",
-            "name": "15/70 MN",
-            "description": "A citizen campaign supporting the return of true 15/70 IMAX film to Minnesota.",
-            "inLanguage": "en-US"
-          },
-          {
-            "@type": "WebPage",
-            "@id": "https://imaxmn.com/#webpage",
-            "url": "https://imaxmn.com/",
-            "name": "Bring 70mm IMAX Back to Minnesota",
-            "isPartOf": { "@id": "https://imaxmn.com/#website" },
-            "about": {
-              "@type": "Place",
-              "name": "Former Minnesota Zoo IMAX Theatre",
-              "address": {
-                "@type": "PostalAddress",
-                "addressLocality": "Apple Valley",
-                "addressRegion": "MN",
-                "addressCountry": "US"
-              }
-            },
-            "inLanguage": "en-US"
-          }
-        ]
-      }
-    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </head>
   <body class="bg-projector text-night antialiased">
     <a class="skip-link" href="#main">Skip to the story</a>
@@ -96,7 +105,7 @@
       </nav>
       <a
         class="header-cta"
-        href="https://www.change.org/p/bring-true-70mm-imax-film-back-to-minnesota?recruiter=34633858&amp;recruited_by_id=982f5270-1000-0130-f1dd-4040af38c10c&amp;utm_source=share_petition&amp;utm_campaign=starter_onboarding_share_personal&amp;utm_medium=copylink&amp;share_id=YJbPzZXjCM"
+        href={petitionUrl}
         target="_blank"
         rel="noopener noreferrer"
       >
@@ -125,7 +134,7 @@
             <div class="hero-actions">
               <a
                 class="primary-button"
-                href="https://www.change.org/p/bring-true-70mm-imax-film-back-to-minnesota?recruiter=34633858&amp;recruited_by_id=982f5270-1000-0130-f1dd-4040af38c10c&amp;utm_source=share_petition&amp;utm_campaign=starter_onboarding_share_personal&amp;utm_medium=copylink&amp;share_id=YJbPzZXjCM"
+                href={petitionUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -312,7 +321,7 @@
           <div class="cta-actions">
             <a
               class="primary-button primary-button-light"
-              href="https://www.change.org/p/bring-true-70mm-imax-film-back-to-minnesota?recruiter=34633858&amp;recruited_by_id=982f5270-1000-0130-f1dd-4040af38c10c&amp;utm_source=share_petition&amp;utm_campaign=starter_onboarding_share_personal&amp;utm_medium=copylink&amp;share_id=YJbPzZXjCM"
+              href={petitionUrl}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -355,6 +364,6 @@
       </div>
     </footer>
 
-    <script type="module" src="/src/main.ts"></script>
+    <script src="../main.ts"></script>
   </body>
 </html>

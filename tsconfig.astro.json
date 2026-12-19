@@ -1,0 +1,6 @@
+{
+  // Adds .astro files to tsconfig.json for tsc. The mapper can't go in tsconfig.json: Oxlint's
+  // type-aware lint reads that file and rejects content mappers.
+  "extends": "./tsconfig.json",
+  "contentMappers": [{ "package": "@astrojs/ts-content-mapper", "extensions": [".astro"] }]
+}
