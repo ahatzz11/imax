@@ -1,13 +1,18 @@
-const MARKDOWN_ASSET_PATH = "/llms-full.txt";
-const SIGNATURES_API_PATH = "/api/signatures";
-const PETITION_URL = "https://www.change.org/p/bring-true-70mm-imax-film-back-to-minnesota";
-const SIGNATURE_CACHE_SECONDS = 300;
-const MAX_PETITION_BYTES = 1_000_000;
+import { Effect, Layer, Logger, Option } from "effect";
+import { Hono } from "hono";
+import type { Context } from "hono";
+import {
+  acceptsMarkdown,
+  MARKDOWN_ASSET_PATH,
+  withImmutableCache,
+  withMarkdownHeaders,
+  withNoStore,
+  withVaryAccept,
+} from "./http.ts";
+import { Petition, SIGNATURES_API_PATH, SignatureCache } from "./petition.ts";
+import { decodeCachedSignatureCount } from "./signature-count.ts";
 
-type SignatureCount = {
-  count: number;
-  goal: number;
-};
+const SIGNATURE_CACHE_SECONDS = 300;
 
 const jsonResponse = (body: unknown, init: ResponseInit = {}): Response => {
   const headers = new Headers(init.headers);
@@ -16,129 +21,60 @@ const jsonResponse = (body: unknown, init: ResponseInit = {}): Response => {
   return new Response(JSON.stringify(body), { ...init, headers });
 };
 
-const signatureClientResponse = (response: Response, method: string): Response => {
-  const headers = new Headers(response.headers);
-  headers.set("Cache-Control", "no-store");
+/** `/api/signatures`: the cached count, or a fresh one from Change.org. */
+const signatures = Effect.fnUntraced(function* (request: Request) {
+  const cache = yield* SignatureCache;
+  const origin = new URL(request.url).origin;
+  const cached = yield* cache.get(origin);
+  if (Option.isSome(cached)) {
+    return withNoStore(cached.value, request);
+  }
 
-  return new Response(method === "HEAD" ? null : response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
-};
-
-const parseSignatureCount = (source: string): SignatureCount | null => {
-  const match = source.match(
-    /"signatureCount"\s*:\s*\{[^}]*"displayed"\s*:\s*(\d+)[^}]*"total"\s*:\s*\d+[^}]*"goal"\s*:\s*(\d+)/,
+  const petition = yield* Petition;
+  return yield* petition.signatureCount.pipe(
+    Effect.flatMap((signatureCount) => {
+      const response = jsonResponse(signatureCount, {
+        headers: { "Cache-Control": `public, max-age=60, s-maxage=${SIGNATURE_CACHE_SECONDS}` },
+      });
+      return cache.put(origin, response.clone()).pipe(Effect.as(withNoStore(response, request)));
+    }),
+    Effect.catch((error) =>
+      Effect.logError("Petition signature fetch failed").pipe(
+        Effect.annotateLogs({
+          event: "petition_signature_fetch_failed",
+          error: error._tag,
+          message: error.message,
+        }),
+        Effect.as(
+          jsonResponse(
+            { error: "Signature count unavailable" },
+            { status: 502, headers: { "Cache-Control": "no-store" } },
+          ),
+        ),
+      ),
+    ),
   );
-  if (!match) return null;
+});
 
-  const count = Number(match[1]);
-  const goal = Number(match[2]);
-  if (!Number.isSafeInteger(count) || !Number.isSafeInteger(goal) || count < 0 || goal < 1) return null;
-
-  return { count, goal };
-};
-
-const signatureCacheKey = (request: Request): Request =>
-  new Request(new URL(SIGNATURES_API_PATH, request.url), { method: "GET" });
-
-const getCachedSignatures = async (request: Request): Promise<Response | undefined> => {
-  const cache = await caches.open("petition-signatures");
-  return (await cache.match(signatureCacheKey(request))) ?? undefined;
-};
-
-const readSignatureCount = async (response: Response): Promise<SignatureCount | null> => {
-  if (!response.body) return null;
-
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let source = "";
-  let bytesRead = 0;
-
-  try {
-    while (bytesRead < MAX_PETITION_BYTES) {
-      const { done, value } = await reader.read();
-      if (done) break;
-
-      bytesRead += value.byteLength;
-      if (bytesRead > MAX_PETITION_BYTES) break;
-
-      source += decoder.decode(value, { stream: true });
-      const signatureCount = parseSignatureCount(source);
-      if (signatureCount) return signatureCount;
-    }
-  } finally {
-    await reader.cancel();
+/** Fills the page's signature count from the cache, so most visitors see it without a fetch. */
+const withSignatureCount = Effect.fnUntraced(function* (response: Response, request: Request) {
+  if (request.method !== "GET") {
+    return response;
   }
 
-  return parseSignatureCount(source + decoder.decode());
-};
-
-const getSignatures = async (request: Request, ctx: ExecutionContext): Promise<Response> => {
-  if (request.method !== "GET" && request.method !== "HEAD") {
-    return jsonResponse(
-      { error: "Method not allowed" },
-      { status: 405, headers: { Allow: "GET, HEAD" } },
-    );
+  const cached = yield* (yield* SignatureCache).get(new URL(request.url).origin);
+  if (Option.isNone(cached)) {
+    return response;
   }
 
-  const cache = await caches.open("petition-signatures");
-  const cacheKey = signatureCacheKey(request);
-  const cachedResponse = await cache.match(cacheKey);
-  if (cachedResponse) return signatureClientResponse(cachedResponse, request.method);
-
-  try {
-    const petitionResponse = await fetch(PETITION_URL, {
-      headers: {
-        Accept: "text/html",
-        "User-Agent": "15/70 MN petition counter (+https://imaxmn.com)",
-      },
-    });
-    if (!petitionResponse.ok) throw new Error(`Change.org returned ${petitionResponse.status}`);
-
-    const signatureCount = await readSignatureCount(petitionResponse);
-    if (!signatureCount) throw new Error("Signature count was not present in the petition page");
-
-    const response = jsonResponse(signatureCount, {
-      headers: { "Cache-Control": `public, max-age=60, s-maxage=${SIGNATURE_CACHE_SECONDS}` },
-    });
-    ctx.waitUntil(cache.put(cacheKey, response.clone()));
-
-    return signatureClientResponse(response, request.method);
-  } catch (error) {
-    console.error(JSON.stringify({
-      event: "petition_signature_fetch_failed",
-      message: error instanceof Error ? error.message : String(error),
-    }));
-    return jsonResponse(
-      { error: "Signature count unavailable" },
-      { status: 502, headers: { "Cache-Control": "no-store" } },
-    );
+  const body = yield* Effect.tryPromise(() => cached.value.json()).pipe(Effect.option);
+  const signatureCount = Option.flatMap(body, decodeCachedSignatureCount);
+  if (Option.isNone(signatureCount)) {
+    return response;
   }
-};
 
-const withSignatureCount = async (
-  response: Response,
-  request: Request,
-): Promise<Response> => {
-  if (request.method !== "GET") return response;
-
-  const signatureResponse = await getCachedSignatures(request);
-  if (!signatureResponse) return response;
-
-  const result: unknown = await signatureResponse.json();
-  if (
-    typeof result !== "object" ||
-    result === null ||
-    !("count" in result) ||
-    !("goal" in result) ||
-    typeof result.count !== "number" ||
-    typeof result.goal !== "number"
-  ) return response;
-
-  const count = result.count.toLocaleString("en-US");
-  const goal = result.goal.toLocaleString("en-US");
+  const count = signatureCount.value.count.toLocaleString("en-US");
+  const goal = signatureCount.value.goal.toLocaleString("en-US");
 
   return new HTMLRewriter()
     .on("[data-signature-count]", {
@@ -157,115 +93,67 @@ const withSignatureCount = async (
       },
     })
     .transform(response);
-};
+});
 
-const acceptsMarkdown = (request: Request): boolean => {
-  if (request.method !== "GET" && request.method !== "HEAD") return false;
+/** The page and its files: Markdown for agents that ask for it, HTML with the signature count. */
+const siteFile = Effect.fnUntraced(function* (request: Request, env: Env) {
+  const assetResponse = yield* Effect.promise(() => env.ASSETS.fetch(request));
+  const contentType = assetResponse.headers.get("Content-Type")?.toLowerCase() ?? "";
 
-  const header = request.headers.get("Accept");
-  if (!header) return false;
-
-  let markdownQuality = -1;
-  let htmlQuality = -1;
-
-  for (const rawRange of header.split(",")) {
-    const [rawType, ...rawParams] = rawRange.trim().toLowerCase().split(";");
-    const mediaType = rawType?.trim();
-    if (!mediaType) continue;
-
-    let quality = 1;
-    for (const rawParam of rawParams) {
-      const [rawKey, rawValue] = rawParam.trim().split("=", 2);
-      if (rawKey?.trim() !== "q") continue;
-
-      const parsed = Number(rawValue);
-      if (Number.isFinite(parsed)) quality = parsed;
-    }
-
-    if (mediaType === "text/markdown") markdownQuality = Math.max(markdownQuality, quality);
-    if (mediaType === "text/html") htmlQuality = Math.max(htmlQuality, quality);
+  if (!contentType.startsWith("text/html")) {
+    const { pathname } = new URL(request.url);
+    return pathname.startsWith("/images/") ? withImmutableCache(assetResponse) : assetResponse;
+  }
+  if (!acceptsMarkdown(request)) {
+    return yield* withSignatureCount(withVaryAccept(assetResponse), request);
   }
 
-  return markdownQuality > 0 && markdownQuality >= htmlQuality;
-};
+  const markdownRequest = new Request(new URL(MARKDOWN_ASSET_PATH, request.url), {
+    method: request.method,
+    headers: request.headers,
+  });
+  const markdownResponse = yield* Effect.promise(() => env.ASSETS.fetch(markdownRequest));
 
-const appendVary = (headers: Headers, value: string): void => {
-  const values = new Set(
-    (headers.get("Vary") ?? "")
-      .split(",")
-      .map((entry) => entry.trim())
-      .filter(Boolean),
+  if (!markdownResponse.ok) {
+    return withVaryAccept(assetResponse);
+  }
+  return withMarkdownHeaders(markdownResponse, request);
+});
+
+interface AppEnv {
+  Bindings: Env;
+}
+
+const run = (
+  c: Context<AppEnv>,
+  program: Effect.Effect<Response, never, Petition | SignatureCache>,
+): Promise<Response> =>
+  program.pipe(
+    Effect.provide(
+      Layer.mergeAll(
+        Petition.layer,
+        SignatureCache.layer(c.executionCtx),
+        // One JSON line per log on stderr, so Workers Logs indexes the fields.
+        Logger.layer([Logger.withConsoleError(Logger.formatJson)]),
+      ),
+    ),
+    Effect.runPromise,
   );
 
-  if (values.has("*") || values.has(value)) return;
-  values.add(value);
-  headers.set("Vary", Array.from(values).join(", "));
-};
+// Match paths as sent: Hono would decode /api/%73ignatures before it picks a route.
+const app = new Hono<AppEnv>({ getPath: (request) => new URL(request.url).pathname });
 
-const withVaryAccept = (response: Response): Response => {
-  const headers = new Headers(response.headers);
-  appendVary(headers, "Accept");
+app.get(SIGNATURES_API_PATH, (c) => run(c, signatures(c.req.raw)));
+app.all(SIGNATURES_API_PATH, () =>
+  jsonResponse({ error: "Method not allowed" }, { status: 405, headers: { Allow: "GET, HEAD" } }),
+);
+// Cloudflare manages robots.txt at the edge; the origin has no copy of its own.
+app.all("/robots.txt", () => new Response(null, { status: 404, statusText: "Not Found" }));
+app.all("*", (c) => run(c, siteFile(c.req.raw, c.env)));
 
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
-};
+// Let crashes reach the runtime, which reports them, instead of Hono's own 500.
+app.onError((error) => {
+  throw error;
+});
 
-const withImmutableCache = (response: Response): Response => {
-  const headers = new Headers(response.headers);
-  headers.set("Cache-Control", "public, max-age=31536000, immutable");
-
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
-};
-
-const withMarkdownHeaders = (response: Response, request: Request): Response => {
-  const headers = new Headers(response.headers);
-  headers.set("Content-Type", "text/markdown; charset=utf-8");
-  headers.set("Content-Location", `${new URL(request.url).origin}${MARKDOWN_ASSET_PATH}`);
-  appendVary(headers, "Accept");
-
-  return new Response(request.method === "HEAD" ? null : response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
-};
-
-export default {
-  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const pathname = new URL(request.url).pathname;
-
-    if (pathname === SIGNATURES_API_PATH) return getSignatures(request, ctx);
-
-    if (pathname === "/robots.txt") {
-      return new Response(null, { status: 404, statusText: "Not Found" });
-    }
-
-    const assetResponse = await env.ASSETS.fetch(request);
-    const contentType = assetResponse.headers.get("Content-Type")?.toLowerCase() ?? "";
-    const isHtml = contentType.startsWith("text/html");
-
-    if (!isHtml) {
-      if (pathname.startsWith("/images/")) return withImmutableCache(assetResponse);
-      return assetResponse;
-    }
-    if (!acceptsMarkdown(request)) {
-      return withSignatureCount(withVaryAccept(assetResponse), request);
-    }
-
-    const markdownRequest = new Request(new URL(MARKDOWN_ASSET_PATH, request.url), {
-      method: request.method,
-      headers: request.headers,
-    });
-    const markdownResponse = await env.ASSETS.fetch(markdownRequest);
-
-    if (!markdownResponse.ok) return withVaryAccept(assetResponse);
-    return withMarkdownHeaders(markdownResponse, request);
-  },
-};
+export default app;

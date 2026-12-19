@@ -1,19 +1,21 @@
 {
+  "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
-    "target": "ES2022",
-    "useDefineForClassFields": true,
-    "module": "ESNext",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "skipLibCheck": true,
+    "target": "es2024",
+    "module": "preserve",
     "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "noEmit": true,
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "types": ["node", "@cloudflare/vitest-plugin/types"],
     "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "worker", ".cloudflare/types", "cloudflare.config.ts", "vite.config.ts"]
+  "include": [".astro/types.d.ts", "src", "worker", "test", ".cloudflare/types", "*.ts"],
+  "exclude": ["dist"]
 }

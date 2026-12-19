@@ -1,5 +1,3 @@
-import "./style.css";
-
 const header = document.querySelector<HTMLElement>("[data-header]");
 const shareButton = document.querySelector<HTMLButtonElement>("[data-share]");
 const shareStatus = document.querySelector<HTMLElement>("[data-share-status]");
@@ -22,14 +20,18 @@ const hydrateSignatureCount = async (): Promise<void> => {
     signatureCount.hasAttribute("data-visible") ||
     !signatureTotal ||
     !signatureGoal
-  ) return;
+  ) {
+    return;
+  }
 
   try {
     const response = await fetch("/api/signatures", {
       headers: { Accept: "application/json" },
       credentials: "same-origin",
     });
-    if (!response.ok) return;
+    if (!response.ok) {
+      return;
+    }
 
     const result: unknown = await response.json();
     if (
@@ -41,7 +43,9 @@ const hydrateSignatureCount = async (): Promise<void> => {
       typeof result.goal !== "number" ||
       !Number.isSafeInteger(result.count) ||
       !Number.isSafeInteger(result.goal)
-    ) return;
+    ) {
+      return;
+    }
 
     signatureTotal.textContent = result.count.toLocaleString("en-US");
     signatureGoal.textContent = result.goal.toLocaleString("en-US");
@@ -62,7 +66,9 @@ if (reduceMotion || !("IntersectionObserver" in window)) {
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
+        if (!entry.isIntersecting) {
+          return;
+        }
         entry.target.classList.add("is-visible");
         observer.unobserve(entry.target);
       });
@@ -74,14 +80,16 @@ if (reduceMotion || !("IntersectionObserver" in window)) {
 }
 
 const setShareStatus = (message: string): void => {
-  if (!shareStatus) return;
+  if (!shareStatus) {
+    return;
+  }
   shareStatus.textContent = message;
   window.setTimeout(() => {
     shareStatus.textContent = "";
   }, 4000);
 };
 
-shareButton?.addEventListener("click", async () => {
+const share = async (): Promise<void> => {
   const shareData = {
     title: "Bring 70mm IMAX Back to Minnesota",
     text: "Help bring true 15/70 IMAX film back to the Minnesota Zoo.",
@@ -93,7 +101,9 @@ shareButton?.addEventListener("click", async () => {
       await navigator.share(shareData);
       setShareStatus("Thanks for sharing the campaign.");
     } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
       setShareStatus("Sharing didn’t open. Copy the page address from your browser.");
     }
     return;
@@ -105,6 +115,10 @@ shareButton?.addEventListener("click", async () => {
   } catch {
     setShareStatus("Copy the page address from your browser to share it.");
   }
+};
+
+shareButton?.addEventListener("click", () => {
+  void share();
 });
 
 document.querySelectorAll<HTMLElement>("[data-year]").forEach((element) => {

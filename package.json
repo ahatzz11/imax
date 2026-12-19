@@ -1,28 +1,45 @@
 {
   "name": "imax-mn",
   "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pnpm run check:html",
+    "preview": "astro build && astro preview",
+    "types": "astro sync && cf workers types",
+    "lint": "vp lint --deny-warnings",
+    "fmt": "vp fmt",
+    "check": "pnpm run types && tsc -p tsconfig.astro.json --runExternalCode && vp check --deny-warnings",
+    "check:html": "html-validate .cloudflare/output/v1/workers/default/assets/index.html",
+    "test": "vp test",
+    "plan": "DO_NOT_TRACK=1 alchemy plan --stage production --detailed",
+    "drift": "DO_NOT_TRACK=1 alchemy drift --stage production",
+    "deploy": "pnpm run build && DO_NOT_TRACK=1 alchemy deploy --stage production --yes"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "15.0.0",
+    "astro": "7.5.2",
+    "effect": "4.2.1",
+    "hono": "5.0.3"
+  },
   "devDependencies": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.88",
+    "@astrojs/ts-content-mapper": "^0.2.1",
+    "@cloudflare/oxlint-config": "^0.3.0",
     "@cloudflare/vite-plugin": "^2.0.3",
+    "@cloudflare/vitest-plugin": "^1.12.1",
+    "@effect/platform-node": "4.2.1",
+    "@effect/vitest": "4.2.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
+    "alchemy": "2.0.0-beta.88",
     "cf": "^1.1.0",
     "html-validate": "^11.29.0",
-    "oxlint": "^1.97.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "typescript": "^7.1.2",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
   },
-  "private": true,
-  "scripts": {
-    "dev": "vite",
-    "build": "cf workers types && tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
-    "lint": "oxlint .",
-    "check:html": "html-validate index.html",
-    "cf:types": "cf workers types",
-    "deploy:dry": "bun run build && cf deploy --dry-run",
-    "deploy": "bun run build && cf deploy"
-  },
-  "type": "module"
+  "packageManager": "pnpm@12.29.0"
 }
