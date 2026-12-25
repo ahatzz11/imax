@@ -114,7 +114,7 @@ const siteFile = Effect.fnUntraced(function* (request: Request, env: Env) {
   });
   const markdownResponse = yield* Effect.promise(() => env.ASSETS.fetch(markdownRequest));
 
-  if (!markdownResponse.ok) {
+  if (!markdownResponse.ok && markdownResponse.status !== 304) {
     return withVaryAccept(assetResponse);
   }
   return withMarkdownHeaders(markdownResponse, request);
