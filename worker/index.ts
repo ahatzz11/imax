@@ -10,6 +10,7 @@ import {
   withVaryAccept,
 } from "./http.ts";
 import { Petition, SIGNATURES_API_PATH, SignatureCache } from "./petition.ts";
+import { isProbe } from "./probe.ts";
 import { decodeCachedSignatureCount } from "./signature-count.ts";
 
 const SIGNATURE_CACHE_SECONDS = 300;
@@ -149,6 +150,18 @@ app.all(SIGNATURES_API_PATH, () =>
 );
 // Cloudflare manages robots.txt at the edge; the origin has no copy of its own.
 app.all("/robots.txt", () => new Response(null, { status: 404, statusText: "Not Found" }));
+app.all("*", (c, next) =>
+  isProbe(new URL(c.req.url).pathname)
+    ? new Response("Not found\n", {
+        status: 404,
+        headers: {
+          "Cache-Control": "no-cache",
+          "Content-Type": "text/plain; charset=utf-8",
+          "X-Content-Type-Options": "nosniff",
+        },
+      })
+    : next(),
+);
 app.all("*", (c) => run(c, siteFile(c.req.raw, c.env)));
 
 // Let crashes reach the runtime, which reports them, instead of Hono's own 500.
